@@ -384,21 +384,21 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('renders the "Why these times?" trigger button', () => {
     renderViz({ attempts: TYPICAL_ATTEMPTS });
     expect(
-      screen.getByRole('button', { name: /how we schedule retries/i }),
+      screen.getByRole('button', { name: /why these times/i }),
     ).toBeInTheDocument();
   });
 
   it('opens the popover when the trigger is clicked', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     expect(screen.getByRole('dialog', { name: /how we schedule retries/i })).toBeInTheDocument();
   });
 
   it('shows the default heuristic items inside the popover', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     expect(screen.getAllByText(/off-peak window/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/exponential back-off/i)).toBeInTheDocument();
     expect(screen.getByText(/success-probability model/i)).toBeInTheDocument();
@@ -408,7 +408,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('closes the popover when "Got it" is clicked', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     await user.click(screen.getByRole('button', { name: /got it/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -416,7 +416,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('closes the popover on Escape key', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -429,7 +429,7 @@ describe('RetryScheduleViz – why-times popover', () => {
         <button type="button">Outside</button>
       </div>,
     );
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     await user.click(screen.getByRole('button', { name: 'Outside' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -437,7 +437,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('focuses the "Got it" button when popover opens', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     const closeBtn = screen.getByRole('button', { name: /got it/i });
     await import('@testing-library/react').then(({ waitFor }) => waitFor(() => expect(closeBtn).toHaveFocus()));
   });
@@ -445,7 +445,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('restores focus to trigger button after closing', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    const trigger = screen.getByRole('button', { name: /how we schedule retries/i });
+    const trigger = screen.getByRole('button', { name: /why these times/i });
     await user.click(trigger);
     await user.click(screen.getByRole('button', { name: /got it/i }));
     expect(trigger).toHaveFocus();
@@ -454,7 +454,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('traps focus within the popover (Tab stays inside)', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     const closeBtn = screen.getByRole('button', { name: /got it/i });
     // Tab from only focusable element stays on it
     await user.tab();
@@ -467,7 +467,7 @@ describe('RetryScheduleViz – why-times popover', () => {
       attempts: TYPICAL_ATTEMPTS,
       whyContent: <p>Custom explanation text</p>,
     });
-    await user.click(screen.getByRole('button', { name: /how we schedule retries/i }));
+    await user.click(screen.getByRole('button', { name: /why these times/i }));
     expect(screen.getByText('Custom explanation text')).toBeInTheDocument();
     // Default items should NOT appear
     expect(screen.queryByText(/off-peak window/i)).not.toBeInTheDocument();
@@ -476,7 +476,7 @@ describe('RetryScheduleViz – why-times popover', () => {
   it('sets aria-expanded correctly on trigger', async () => {
     const user = userEvent.setup();
     renderViz({ attempts: TYPICAL_ATTEMPTS });
-    const trigger = screen.getByRole('button', { name: /how we schedule retries/i });
+    const trigger = screen.getByRole('button', { name: /why these times/i });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
