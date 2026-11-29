@@ -104,7 +104,6 @@ export function WhyPopover({ labels, customContent }: WhyPopoverProps) {
         ref={triggerRef}
         type="button"
         className="rsv__why-btn"
-        aria-label={labels.whyTitle}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? popoverId : undefined}
