@@ -3,13 +3,14 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 let storybookProjects: any[] = [];
 try {
-  const { playwright } = await import('@vitest/browser-playwright');
+  const { storybookTest } = await import(/* @vite-ignore */ '@storybook/addon-vitest/vitest-plugin');
+  const playwrightPkg = '@vitest/browser-playwright';
+  const { playwright } = await import(/* @vite-ignore */ playwrightPkg);
   storybookProjects = [{
     extends: true,
     plugins: [
@@ -29,22 +30,51 @@ try {
     }
   }];
 } catch {
-  // @vitest/browser-playwright not installed — skip storybook test project
+  // storybook addon or @vitest/browser-playwright not installed — skip storybook test project
 }
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, './src')
+      '@': resolve(__dirname, './src'),
+      'react-icons/fa6': resolve(__dirname, './node_modules/react-icons/fa6/index.js')
     }
   },
+  optimizeDeps: {
+    include: ['react-icons/fa6']
+  },
   test: {
+    exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['src/components/**', 'src/pages/**', 'src/utils/**'],
-      exclude: ['**/*.test.tsx', '**/*.spec.tsx', '**/*.md', '**/setup.ts', 'src/vite-env.d.ts']
+      include: [
+        'src/components/**',
+        'src/pages/**',
+        'src/utils/**',
+        'src/hooks/**',
+        'src/api/**',
+        'src/wallet/**',
+        'src/config/**',
+        'src/i18n/**',
+      ],
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        '**/*.spec.{ts,tsx}',
+        '**/*.stories.tsx',
+        'src/types/**',
+        'src/data/**',
+        '**/*.md',
+        '**/setup.ts',
+        'src/vite-env.d.ts',
+      ],
+      thresholds: {
+        lines: 65,
+        functions: 67,
+        branches: 85,
+        statements: 65
+      }
     },
     projects: [{
       extends: true,
@@ -54,7 +84,7 @@ export default defineConfig({
         globals: true,
         setupFiles: ['./src/test/setup.ts'],
         include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-        exclude: ['**/*.api.md']
+        exclude: ['**/*.api.md', 'e2e/**']
       }
     }, ...storybookProjects]
   }
