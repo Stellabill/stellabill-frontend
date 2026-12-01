@@ -7,6 +7,7 @@ import {
   getSeriesPoints as calculateSeriesPoints,
   getXLabelIndices
 } from './RevenueChart.utils';
+import { formatCurrency } from '@/utils/amount';
 export type TimeRange = '7D' | '30D' | '90D';
 
 export interface DataPoint {
@@ -95,7 +96,7 @@ export default function RevenueChart({
     );
     const average = values.reduce((total, point) => total + point.revenue, 0) / values.length;
     
-    return `Revenue chart summary from ${startDate} to ${endDate}: ${data.length} dates showing ${seriesNames}. Highest revenue is $${highest.revenue.toLocaleString()} for ${highest.seriesName} on ${highest.date}. Lowest revenue is $${lowest.revenue.toLocaleString()} for ${lowest.seriesName} on ${lowest.date}. Average revenue is $${Math.round(average).toLocaleString()}. Use arrow keys to explore individual data points. Press Escape to dismiss tooltip.`;
+    return `Revenue chart summary from ${startDate} to ${endDate}: ${data.length} dates showing ${seriesNames}. Highest revenue is ${formatCurrency(highest.revenue)} for ${highest.seriesName} on ${highest.date}. Lowest revenue is ${formatCurrency(lowest.revenue)} for ${lowest.seriesName} on ${lowest.date}. Average revenue is ${formatCurrency(Math.round(average))}. Use arrow keys to explore individual data points. Press Escape to dismiss tooltip.`;
   }, [data, visibleSeries]);
   
   return (
@@ -240,7 +241,7 @@ function RevenueTable({ data, series }: RevenueTableProps) {
                   const val = s.data[i]?.revenue;
                   return (
                     <td key={s.id}>
-                      {val !== undefined && val !== null ? `$${val.toLocaleString()}` : '-'}
+                      {val !== undefined && val !== null ? formatCurrency(val) : '-'}
                     </td>
                   );
                 })}
@@ -457,16 +458,16 @@ const seriesPoints = useMemo(
           if (prevDataPoint) {
             const diff = dataPoint.revenue - prevDataPoint.revenue;
             if (diff > 0) {
-              trendNotice = `, up $${diff.toLocaleString()} from previous`;
+              trendNotice = `, up ${formatCurrency(diff)} from previous`;
             } else if (diff < 0) {
-              trendNotice = `, down $${Math.abs(diff).toLocaleString()} from previous`;
+              trendNotice = `, down ${formatCurrency(Math.abs(diff))} from previous`;
             } else {
               trendNotice = ', unchanged from previous';
             }
           }
         }
         setAnnouncement(
-          `${seriesItem.name}: ${dataPoint.date}, $${dataPoint.revenue.toLocaleString()}${trendNotice}. Point ${focusedPoint.index + 1} of ${data.length}.`
+          `${seriesItem.name}: ${dataPoint.date}, ${formatCurrency(dataPoint.revenue)}${trendNotice}. Point ${focusedPoint.index + 1} of ${data.length}.`
         );
       }
     }
@@ -643,7 +644,7 @@ const xLabelIndices = useMemo(
               textAnchor="end"
               dominantBaseline="middle"
             >
-              ${value.toLocaleString()}
+              {formatCurrency(value)}
             </text>
           );
         })}
@@ -753,7 +754,7 @@ const xLabelIndices = useMemo(
                   onKeyDown={isVisible ? (e) => handleKeyDown(e, seriesItem.id, point.pointIndex) : undefined}
                   role={isVisible ? 'button' : undefined}
                   tabIndex={isRovingTabTarget ? 0 : -1}
-                  aria-label={isVisible ? `${seriesItem.name}: ${point.date}, $${point.revenue.toLocaleString()} (Point ${point.pointIndex + 1} of ${data.length})` : undefined}
+                  aria-label={isVisible ? `${seriesItem.name}: ${point.date}, ${formatCurrency(point.revenue)} (Point ${point.pointIndex + 1} of ${data.length})` : undefined}
                   aria-describedby={isActivePoint ? "chart-active-tooltip" : undefined}
                 />
               </g>
@@ -790,7 +791,7 @@ const xLabelIndices = useMemo(
               className="tooltip-text"
               textAnchor="middle"
             >
-              ${tooltipCoords.value.toLocaleString()}
+              {formatCurrency(tooltipCoords.value)}
             </text>
             <text
               x={tooltipCoords.x}

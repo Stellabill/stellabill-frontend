@@ -4,6 +4,9 @@
  * Stellabill amounts are USDC by default. This module is the single source of
  * truth for rounding rules, decimal precision, locale grouping, and the
  * accessible string representation surfaced by the <Amount /> component.
+ *
+ * Chart / UI callsites that need a plain "$1,234" string (no currency code
+ * suffix) should use {@link formatCurrency}.
  */
 
 export type RoundingMode = 'half-up' | 'half-even' | 'down' | 'up'
@@ -305,4 +308,52 @@ export function formatAmount(
     ariaLabel,
     display,
   }
+}
+
+export interface FormatCurrencyOptions {
+  /** BCP-47 locale tag. Defaults to `'en-US'`. */
+  locale?: string
+  /**
+   * ISO-4217 currency symbol to prepend (e.g. `'$'`, `'€'`).
+   * Defaults to `'$'`.
+   */
+  symbol?: string
+  /**
+   * Number of fraction digits. Pass `0` for integer display (e.g. axis
+   * labels). Defaults to `0`.
+   */
+  precision?: number
+}
+
+/**
+ * Format a numeric amount as a prefixed currency string — e.g. `"$1,234"` or
+ * `"$1,234.50"` — without a trailing currency-code label.
+ *
+ * Use this for chart axis labels, tooltip text, and any other UI context where
+ * only a compact symbol-prefixed number is needed. For contexts that require a
+ * full currency code (e.g. USDC), use {@link formatAmount} instead.
+ *
+ * Returns `'$0'` (or the equivalent with the requested precision) when the
+ * value is missing/invalid, so callers always receive a renderable string.
+ *
+ * @example
+ * formatCurrency(1234)          // "$1,234"
+ * formatCurrency(1234.5, { precision: 2 })  // "$1,234.50"
+ * formatCurrency(1234, { symbol: '€', locale: 'de-DE' })  // "€1.234"
+ */
+export function formatCurrency(
+  value: number | string | null | undefined,
+  options: FormatCurrencyOptions = {}
+): string {
+  const symbol = options.symbol ?? '$'
+  const precision = options.precision ?? 0
+  const locale = options.locale ?? 'en-US'
+
+  const result = formatAmount(value, { precision, minPrecision: precision, locale, currency: '' })
+  if (result.isMissing) {
+    // Return a sensible fallback rather than an empty string.
+    const zero = formatAmount(0, { precision, minPrecision: precision, locale, currency: '' })
+    return `${symbol}${zero.number}`
+  }
+  return `${symbol}${result.number}`
 }
