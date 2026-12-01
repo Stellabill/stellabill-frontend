@@ -75,8 +75,7 @@ export default defineConfig({
         functions: 67,
         branches: 85,
         statements: 65
-      }
-      exclude: ['**/*.test.tsx', '**/*.spec.tsx', '**/*.md', '**/setup.ts', 'src/vite-env.d.ts', 'e2e/**']
+      },
     },
     projects: [{
       extends: true,
