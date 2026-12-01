@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDraftManager } from '../hooks/useDraftManager'
 import './Plans.css'
@@ -25,7 +26,12 @@ function pricePreview(data: { pricing: { price: string; interval: string; priceT
 
 export default function Plans() {
   const navigate = useNavigate()
-  const { drafts, deleteDraft } = useDraftManager()
+  const { drafts, deleteDraft, pruneExpired } = useDraftManager()
+
+  // Prune expired drafts each time this page mounts / renders
+  useEffect(() => {
+    pruneExpired()
+  }, [pruneExpired])
 
   return (
     <div className="plans-page">

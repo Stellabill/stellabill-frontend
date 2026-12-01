@@ -4,6 +4,7 @@ import type { PricingSectionValue } from '../components/PricingSection'
 const STORAGE_KEY = 'plan-drafts'
 const MAX_DRAFTS = 10
 const DRAFT_VERSION = 1
+export const DRAFT_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
 
 export interface DraftData {
   usageEnabled: boolean
@@ -18,13 +19,22 @@ export interface DraftEntry {
   data: DraftData
 }
 
+export function pruneExpired(drafts: DraftEntry[], now = Date.now()): DraftEntry[] {
+  return drafts.filter((d) => now - new Date(d.savedAt).getTime() < DRAFT_TTL_MS)
+}
+
 function loadDrafts(): DraftEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed as DraftEntry[]
+    const live = pruneExpired(parsed as DraftEntry[])
+    // Persist the pruned list so stale entries don't linger in storage
+    if (live.length !== (parsed as DraftEntry[]).length) {
+      persistDrafts(live)
+    }
+    return live
   } catch {
     return []
   }
@@ -40,6 +50,16 @@ function persistDrafts(drafts: DraftEntry[]) {
 
 export function useDraftManager() {
   const [drafts, setDrafts] = useState<DraftEntry[]>(() => loadDrafts())
+
+  const pruneExpiredDrafts = useCallback(() => {
+    setDrafts((prev) => {
+      const next = pruneExpired(prev)
+      if (next.length !== prev.length) {
+        persistDrafts(next)
+      }
+      return next
+    })
+  }, [])
 
   const saveDraft = useCallback((data: DraftData): DraftEntry => {
     const entry: DraftEntry = {
@@ -76,5 +96,6 @@ export function useDraftManager() {
     saveDraft,
     deleteDraft,
     getDraftById,
+    pruneExpired: pruneExpiredDrafts,
   }
 }
