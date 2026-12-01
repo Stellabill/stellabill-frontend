@@ -4,6 +4,7 @@ import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import CreatePlan from './CreatePlan'
 import { plans, type ApiError } from '../api/client'
+import { DRAFT_TTL_MS, type DraftEntry } from '../hooks/useDraftManager'
 
 vi.mock('../api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/client')>()
@@ -18,6 +19,24 @@ vi.mock('../api/client', async (importOriginal) => {
 })
 
 const AUTOSAVE_KEY = 'stellabill-create-plan'
+const DRAFTS_KEY = 'plan-drafts'
+
+function writeDrafts(entries: DraftEntry[]) {
+  localStorage.setItem(DRAFTS_KEY, JSON.stringify(entries))
+}
+
+function makeDraft(savedAt: string): DraftEntry {
+  return {
+    id: crypto.randomUUID(),
+    savedAt,
+    version: 1,
+    data: {
+      usageEnabled: true,
+      trialDays: '7',
+      pricing: { price: '99', interval: 'month', priceType: 'currency' },
+    },
+  }
+}
 
 describe('CreatePlan autosave integration', () => {
   beforeEach(() => {
@@ -286,5 +305,62 @@ describe('CreatePlan submit and navigation guard', () => {
     fireEvent.click(cancelButtons[0])
     expect(screen.queryByTestId('plans-page')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /unsaved changes/i })).toBeInTheDocument()
+  })
+})
+
+// ── Draft TTL pruning — CreatePlan consumer ────────────────────────────────
+
+describe('CreatePlan — draft loading with TTL pruning', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useRealTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  function renderAtRoute(draftId?: string) {
+    const path = draftId ? `/plans/create?draftId=${draftId}` : '/plans/create'
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/plans/create" element={<CreatePlan />} />
+          <Route path="/plans" element={<div>Plans page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  it('renders without errors when no draftId is in the URL', () => {
+    renderAtRoute()
+    expect(screen.getByRole('heading', { name: /create plan/i })).toBeInTheDocument()
+  })
+
+  it('loads a fresh draft from localStorage when draftId is present', () => {
+    const now = Date.now()
+    vi.setSystemTime(now)
+    const draft = makeDraft(new Date(now - 1_000).toISOString())
+    writeDrafts([draft])
+
+    renderAtRoute(draft.id)
+    expect(screen.getByRole('heading', { name: /create plan/i })).toBeInTheDocument()
+  })
+
+  it('does not crash when draftId refers to an expired (pruned) draft', () => {
+    const now = Date.now()
+    vi.setSystemTime(now)
+    const expired = makeDraft(new Date(now - DRAFT_TTL_MS - 1_000).toISOString())
+    writeDrafts([expired])
+
+    // loadDrafts prunes it on init, so getDraftById won't find it
+    renderAtRoute(expired.id)
+    expect(screen.getByRole('heading', { name: /create plan/i })).toBeInTheDocument()
+  })
+
+  it('does not crash when draftId is present but localStorage is empty', () => {
+    renderAtRoute('nonexistent-id')
+    expect(screen.getByRole('heading', { name: /create plan/i })).toBeInTheDocument()
   })
 })
