@@ -3,6 +3,7 @@ import {
   coerceAmount,
   decimalToMinorUnits,
   formatAmount,
+  formatCurrency,
   formatMinorUnits,
   roundAmount,
 } from './amount'
@@ -307,5 +308,44 @@ describe('formatAmount — large values and high precision', () => {
     const f = formatAmount(0.0000005, { precision: 6, minPrecision: 6 })
     expect(f.number).toBe('0.000001')
     expect(f.isZero).toBe(false)
+  })
+})
+
+describe('formatCurrency', () => {
+  it('formats an integer with the default $ symbol and no decimal places', () => {
+    expect(formatCurrency(1234)).toBe('$1,234')
+  })
+
+  it('formats an integer with precision=2 showing cents', () => {
+    expect(formatCurrency(1234.5, { precision: 2 })).toBe('$1,234.50')
+  })
+
+  it('formats zero as $0', () => {
+    expect(formatCurrency(0)).toBe('$0')
+  })
+
+  it('formats a negative value with the minus sign', () => {
+    expect(formatCurrency(-500)).toBe('$-500')
+  })
+
+  it('accepts a custom currency symbol', () => {
+    expect(formatCurrency(1000, { symbol: '€' })).toBe('€1,000')
+  })
+
+  it('honors a custom locale (de-DE uses . as group separator)', () => {
+    expect(formatCurrency(1000, { locale: 'de-DE' })).toBe('$1.000')
+  })
+
+  it('returns the zero fallback for null / undefined / NaN / invalid inputs', () => {
+    expect(formatCurrency(null)).toBe('$0')
+    expect(formatCurrency(undefined)).toBe('$0')
+    expect(formatCurrency(NaN)).toBe('$0')
+    expect(formatCurrency('')).toBe('$0')
+  })
+
+  it('defaults precision to 0 (integer display — chart axis labels)', () => {
+    // Large value: matches what RevenueChart y-axis labels would produce.
+    expect(formatCurrency(1200)).toBe('$1,200')
+    expect(formatCurrency(400)).toBe('$400')
   })
 })

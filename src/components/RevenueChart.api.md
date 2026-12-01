@@ -150,3 +150,28 @@ The component uses the design system's CSS custom properties:
 - `--color-focus-ring` for accessibility focus indicators
 - `--space-*` and `--radius-*` for consistent spacing and borders
 - `--chart-series-pattern-ink` for hidden series pattern overlay
+
+## Currency Formatting
+
+All currency strings rendered by this component (tooltip values, y-axis labels,
+table cells, data-point `aria-label`s, and screen-reader trend announcements)
+are produced by the shared `formatCurrency` helper from
+`src/utils/amount.ts`. This ensures consistent locale handling, grouping
+separators, and symbol placement across the entire app.
+
+```ts
+import { formatCurrency } from '@/utils/amount'
+
+// Default: integer display with '$' prefix, en-US locale
+formatCurrency(1234)                     // '$1,234'
+
+// With two decimal places (e.g. for precise tooltip values)
+formatCurrency(1234.5, { precision: 2 }) // '$1,234.50'
+
+// Custom symbol / locale
+formatCurrency(1234, { symbol: '€', locale: 'de-DE' }) // '€1.234'
+```
+
+Do **not** use `value.toLocaleString()` or hard-coded `$` template literals
+inside this component. Route all amounts through `formatCurrency` (or
+`formatAmount` for contexts that need the full currency-code suffix).

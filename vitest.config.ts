@@ -11,7 +11,6 @@ try {
   const { storybookTest } = await import(/* @vite-ignore */ '@storybook/addon-vitest/vitest-plugin');
   const playwrightPkg = '@vitest/browser-playwright';
   const { playwright } = await import(/* @vite-ignore */ playwrightPkg);
-  const { storybookTest } = await import(/* @vite-ignore */ '@storybook/addon-vitest/vitest-plugin');
   storybookProjects = [{
     extends: true,
     plugins: [
@@ -31,7 +30,6 @@ try {
     }
   }];
 } catch {
-  // storybook or playwright not fully installed — skip storybook test project
   // storybook addon or @vitest/browser-playwright not installed — skip storybook test project
 }
 
@@ -62,14 +60,9 @@ export default defineConfig({
         'src/i18n/**',
       ],
       exclude: [
-        // Test files are not product code. The new directories use .ts tests,
-        // so both extensions are listed.
         '**/*.test.{ts,tsx}',
         '**/*.spec.{ts,tsx}',
-        // Storybook stories are documentation/visual fixtures, not runtime code.
         '**/*.stories.tsx',
-        // src/types only holds type declarations (no runtime code) and
-        // src/data holds static fixture tables; neither has logic to cover.
         'src/types/**',
         'src/data/**',
         '**/*.md',
@@ -82,7 +75,6 @@ export default defineConfig({
         branches: 85,
         statements: 65
       }
-      },
     },
     projects: [{
       extends: true,

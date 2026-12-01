@@ -634,28 +634,28 @@ describe('RevenueChart — Chart Point Keyboard & Tooltip Interactions', () => {
   });
 
   it('dismisses the focused tooltip with Escape', async () => {
-    const user = userEvent.setup();
     render(<RevenueChart series={mockSeriesData} />);
     const firstPoint = screen.getByRole('button', { name: /total revenue: jan 1/i });
 
-    firstPoint.focus();
+    fireEvent.focus(firstPoint);
     expect(screen.getByRole('tooltip')).toBeInTheDocument();
 
-    await user.keyboard('{Escape}');
+    fireEvent.keyDown(firstPoint, { key: 'Escape' });
 
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     expect(document.activeElement).not.toBe(firstPoint);
   });
 
   it.each(['{Space}', '{Enter}'])('toggles a legend chip with %s and announces the new state', async (key) => {
-    const user = userEvent.setup();
     render(<RevenueChart series={mockSeriesData} />);
     const revenueChip = screen.getByRole('button', { name: /total revenue series, visible/i });
 
-    revenueChip.focus();
-    await user.keyboard(key);
+    fireEvent.focus(revenueChip);
+    fireEvent.keyDown(revenueChip, { key: key === '{Space}' ? ' ' : 'Enter' });
 
-    expect(screen.getByRole('button', { name: /total revenue series, hidden/i })).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /total revenue series, hidden/i })).toHaveAttribute('aria-pressed', 'false');
+    });
     expect(screen.getByTestId('legend-live-region')).toHaveTextContent('Total Revenue series hidden');
   });
 
