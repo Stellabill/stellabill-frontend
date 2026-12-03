@@ -37,9 +37,15 @@ export type BillingPrefs = BillingPreferences
 
 export interface BillingSettingsProps {
   onSave?: (prefs: BillingPreferences) => Promise<void>
+  subscriptionId?: string
+  initialSubscriptionStatus?: SubscriptionStatus
 }
 
-export default function BillingSettings({ onSave }: BillingSettingsProps = {}) {
+export default function BillingSettings({
+  onSave,
+  subscriptionId = 'SUB-1',
+  initialSubscriptionStatus = 'Active',
+}: BillingSettingsProps = {}) {
   const [billingPrefs, setBillingPrefs] = useState<BillingPreferences>({
     billingCycle: 'monthly',
     autoPay: true,
@@ -83,6 +89,10 @@ export default function BillingSettings({ onSave }: BillingSettingsProps = {}) {
   const [showAddPaymentMethod, setShowAddPaymentMethod] = useState(false)
   const [pendingRemovalId, setPendingRemovalId] = useState<string | null>(null)
   const [showCancelSubscription, setShowCancelSubscription] = useState(false)
+  const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatus>(initialSubscriptionStatus)
+
+  const { pendingAction, isPending, toasts, removeToast, cancel } = useSubscriptionActions()
+  const isCancelling = pendingAction === 'cancel'
 
   const pendingRemoval = paymentMethods.find((m) => m.id === pendingRemovalId) ?? null
 

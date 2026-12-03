@@ -11,7 +11,6 @@ try {
   const { storybookTest } = await import(/* @vite-ignore */ '@storybook/addon-vitest/vitest-plugin');
   const playwrightPkg = '@vitest/browser-playwright';
   const { playwright } = await import(/* @vite-ignore */ playwrightPkg);
-  const { storybookTest } = await import(/* @vite-ignore */ '@storybook/addon-vitest/vitest-plugin');
   storybookProjects = [{
     extends: true,
     plugins: [
@@ -82,7 +81,6 @@ export default defineConfig({
         branches: 85,
         statements: 65
       }
-      },
     },
     projects: [{
       extends: true,
